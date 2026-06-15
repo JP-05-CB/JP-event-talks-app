@@ -39,7 +39,11 @@ const elements = {
     
     // Toast
     toast: document.getElementById('toast'),
-    toastMessage: document.getElementById('toastMessage')
+    toastMessage: document.getElementById('toastMessage'),
+    
+    // Theme and Utility
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
+    exportCsvBtn: document.getElementById('exportCsvBtn')
 };
 
 // SVG Icons for different update categories
@@ -53,6 +57,7 @@ const icons = {
 
 // Page Init
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     setupEventListeners();
     fetchNotes(false);
     initProgressRing();
@@ -192,6 +197,12 @@ function setupEventListeners() {
     
     // Tweet submit
     elements.tweetSubmitBtn.addEventListener('click', submitTweet);
+    
+    // Theme toggle click
+    elements.themeToggleBtn.addEventListener('click', toggleTheme);
+    
+    // Export to CSV click
+    elements.exportCsvBtn.addEventListener('click', exportToCSV);
 }
 
 function toggleClearSearchButton() {
@@ -501,4 +512,89 @@ function escapeHtml(unsafe) {
          .replace(/>/g, "&gt;")
          .replace(/"/g, "&quot;")
          .replace(/'/g, "&#039;");
+}
+
+// Light/Dark Theme Initialization and Toggling
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        updateThemeToggleIcon(true);
+    } else {
+        document.body.classList.remove('light-theme');
+        updateThemeToggleIcon(false);
+    }
+}
+
+function toggleTheme() {
+    const isCurrentlyLight = document.body.classList.contains('light-theme');
+    if (isCurrentlyLight) {
+        document.body.classList.remove('light-theme');
+        localStorage.setItem('theme', 'dark');
+        updateThemeToggleIcon(false);
+        showToast("Switched to Dark Mode");
+    } else {
+        document.body.classList.add('light-theme');
+        localStorage.setItem('theme', 'light');
+        updateThemeToggleIcon(true);
+        showToast("Switched to Light Mode");
+    }
+}
+
+function updateThemeToggleIcon(isLight) {
+    const sunIcon = elements.themeToggleBtn.querySelector('.icon-sun');
+    const moonIcon = elements.themeToggleBtn.querySelector('.icon-moon');
+    
+    if (isLight) {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+    } else {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+    }
+}
+
+// Export to CSV Function
+function escapeCSVValue(val) {
+    if (val === null || val === undefined) return '';
+    const escaped = val.toString().replace(/"/g, '""');
+    return `"${escaped}"`;
+}
+
+function exportToCSV() {
+    if (!state.filteredNotes || state.filteredNotes.length === 0) {
+        showToast("No data to export", true);
+        return;
+    }
+    
+    const csvRows = [];
+    // Header row
+    csvRows.push(['Date', 'Category', 'Update Description', 'Link'].map(escapeCSVValue).join(','));
+    
+    state.filteredNotes.forEach(day => {
+        const date = day.date;
+        const link = day.link || "https://cloud.google.com/bigquery/docs/release-notes";
+        
+        day.updates.forEach(update => {
+            const category = update.type;
+            const text = update.text;
+            
+            const row = [date, category, text, link];
+            csvRows.push(row.map(escapeCSVValue).join(','));
+        });
+    });
+    
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `bigquery_release_notes_${state.activeFilter}_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showToast("CSV file downloaded successfully!");
 }

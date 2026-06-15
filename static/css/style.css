@@ -48,6 +48,106 @@
     --font-display: 'Outfit', var(--font-sans);
 }
 
+/* Light Theme Variables Override */
+body.light-theme {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f1f5f9;
+    --bg-glass: rgba(255, 255, 255, 0.75);
+    
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-focus: rgba(99, 102, 241, 0.3);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    
+    --shadow-main: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.06);
+    
+    --color-feature-bg: rgba(16, 185, 129, 0.06);
+    --color-changed-bg: rgba(245, 158, 11, 0.06);
+    --color-deprecated-bg: rgba(239, 68, 68, 0.06);
+    --color-resolved-bg: rgba(14, 165, 233, 0.06);
+    --color-update-bg: rgba(168, 85, 247, 0.06);
+}
+
+/* Light theme specific component overrides */
+body.light-theme .glow-sphere {
+    opacity: 0.06;
+}
+
+body.light-theme .card-body code {
+    background-color: rgba(15, 23, 42, 0.04);
+    color: #0f172a;
+}
+
+body.light-theme .card-body a {
+    color: #2563eb;
+}
+
+body.light-theme .card-body a:hover {
+    color: #1d4ed8;
+}
+
+body.light-theme .composer-container textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* Theme Toggle Button */
+.btn-theme-toggle {
+    padding: 0.65rem;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-theme-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Control Group for Pills and Export Button */
+.filter-actions-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    flex-grow: 1;
+}
+
+.btn-export {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+    margin-left: auto;
+}
+
+.btn-export:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.btn-export svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 768px) {
+    .filter-actions-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn-export {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
 /* Reset & Base Styles */
 * {
     margin: 0;
